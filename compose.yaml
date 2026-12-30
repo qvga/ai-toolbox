@@ -1,0 +1,21 @@
+services:
+  toolbox:
+    build: .
+    container_name: ai-toolbox
+    init: true
+    restart: unless-stopped
+
+    # No host mounts, published ports, or Docker socket.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - NET_RAW
+    cpus: ${TOOLBOX_CPUS:-1}
+    mem_limit: 8g
+    memswap_limit: 8g
+    pids_limit: 512
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
