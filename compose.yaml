@@ -6,8 +6,8 @@ services:
     restart: unless-stopped
 
     # No host mounts, published ports, or Docker socket.
-    security_opt:
-      - no-new-privileges:true
+    # no-new-privileges is left out: with snap-packaged Docker, AppArmor then
+    # blocks the container's first exec ("operation not permitted").
     cap_drop:
       - NET_RAW
     cpus: ${TOOLBOX_CPUS:-1}

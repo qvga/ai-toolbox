@@ -152,9 +152,13 @@ root-install permissions to match your setup.
   in a local `.env` before first setup for a daemon with at least four CPUs.
   Enforcement depends on host cgroups. Log rotation does **not** limit workspace or
   package disk usage. Check `docker ps -s --filter name=ai-toolbox`.
-- Compose uses an init process to reap orphaned children, drops `NET_RAW` and
-  sets `no-new-privileges`. It publishes no ports and mounts no host paths or
-  Docker socket. Prefer [rootless Docker](https://docs.docker.com/engine/security/rootless/)
+- Compose uses an init process to reap orphaned children and drops `NET_RAW`.
+  It publishes no ports and mounts no host paths or Docker socket. It does not
+  set `no-new-privileges`: with snap-packaged Docker, AppArmor then blocks the
+  container from starting (`exec /sbin/docker-init: operation not permitted`).
+  Setuid programs in the container can therefore gain container root. If your
+  Docker is not the snap package, you can add `no-new-privileges:true` under
+  `security_opt`. Prefer [rootless Docker](https://docs.docker.com/engine/security/rootless/)
   where practical. Containers still share the host kernel.
 - The default [Compose network](https://docs.docker.com/compose/how-tos/networking/)
   allows outbound traffic for package downloads. This is **not** a LAN or VPN
